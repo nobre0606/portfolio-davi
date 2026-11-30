@@ -279,6 +279,27 @@ body {
     color: #aaa;
 }
 
+.atividade-actions {
+    margin-top: 14px;
+}
+
+.atividade-btn {
+    display: inline-block;
+    padding: 9px 20px;
+    background: #111;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.atividade-btn:hover {
+    opacity: 0.82;
+    transform: translateY(-1px);
+}
+
 
 /* RESPONSIVE */
 @media (max-width: 1024px) {
@@ -321,7 +342,8 @@ body {
     position: relative;
     display: flex;
     align-items: center;
-    width: 220px;
+    width: 330px;
+    max-width: calc(100vw - 32px);
     height: 48px;
     background: rgba(0, 0, 0, 0.06);
     border-radius: 999px;
@@ -333,7 +355,7 @@ body {
 .trim-toggle-thumb {
     position: absolute;
     left: 4px;
-    width: calc(50% - 4px);
+    width: calc((100% - 8px) / 3);
     height: calc(100% - 8px);
     background: #fff;
     border-radius: 999px;
@@ -342,8 +364,12 @@ body {
     z-index: 0;
 }
 
-.trim-toggle.active .trim-toggle-thumb {
-    left: calc(50%);
+.trim-toggle[data-active-trim="2"] .trim-toggle-thumb {
+    left: calc(4px + (100% - 8px) / 3);
+}
+
+.trim-toggle[data-active-trim="3"] .trim-toggle-thumb {
+    left: calc(4px + 2 * (100% - 8px) / 3);
 }
 
 .trim-label {
@@ -354,19 +380,15 @@ body {
     font-size: 14px;
     font-weight: 500;
     color: #aaa;
+    background: none;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
     transition: color 0.3s ease;
-    pointer-events: none;
+    pointer-events: auto;
 }
 
-.trim-label--left {
-    color: #111;
-}
-
-.trim-toggle.active .trim-label--left {
-    color: #aaa;
-}
-
-.trim-toggle.active .trim-label--right {
+.trim-label--active {
     color: #111;
 }
 

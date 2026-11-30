@@ -13,57 +13,63 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // TRIM TOGGLE
     const toggle = document.getElementById('trimToggle');
-    const trim1 = document.getElementById('trim1-content');
-    const trim2 = document.getElementById('trim2-content');
+    const trims = [1, 2, 3];
+    const trimContents = Object.fromEntries(
+        trims.map((n) => [n, document.getElementById(`trim${n}-content`)])
+    );
 
-    if (toggle && trim1 && trim2) {
-        let activeTrim = 1;
+    if (toggle && trims.every((n) => trimContents[n])) {
+        const trimLabels = toggle.querySelectorAll('.trim-label[data-trim]');
 
-        // Verifica se a URL tem âncora #trim2
-        if (window.location.hash === '#trim2') {
-            activeTrim = 2;
-            showTrim(2);
+        const trimFromHash = () => {
+            const match = window.location.hash.match(/^#trim([123])$/);
+            return match ? Number(match[1]) : null;
+        };
+
+        const initialTrim = trimFromHash();
+        if (initialTrim) {
+            showTrim(initialTrim);
         }
 
         window.addEventListener('hashchange', () => {
-            if (window.location.hash === '#trim2') {
-                activeTrim = 2;
-                showTrim(2);
-            } else if (window.location.hash === '#trim1') {
-                activeTrim = 1;
-                showTrim(1);
+            const targetTrim = trimFromHash();
+            if (targetTrim) {
+                showTrim(targetTrim);
             }
         });
 
-        toggle.addEventListener('click', () => {
-            activeTrim = activeTrim === 1 ? 2 : 1;
-            showTrim(activeTrim);
+        trimLabels.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                showTrim(Number(btn.dataset.trim));
+            });
         });
 
         function showTrim(num) {
-            const trim1Items = document.querySelectorAll('.trim1-item');
-            const trim2Items = document.querySelectorAll('.trim2-item');
-            if (num === 1) {
-                toggle.classList.remove('active');
-                trim2.classList.remove('trim-content--active');
-                trim2.style.display = 'none';
-                trim1.style.display = 'block';
-                // força reflow para animação
-                void trim1.offsetWidth;
-                trim1.classList.add('trim-content--active');
-                trim1Items.forEach(el => el.style.display = 'block');
-                trim2Items.forEach(el => el.style.display = 'none');
-            } else {
-                toggle.classList.add('active');
-                trim1.classList.remove('trim-content--active');
-                trim1.style.display = 'none';
-                trim2.style.display = 'block';
-                // força reflow para animação
-                void trim2.offsetWidth;
-                trim2.classList.add('trim-content--active');
-                trim1Items.forEach(el => el.style.display = 'none');
-                trim2Items.forEach(el => el.style.display = 'block');
-            }
+            toggle.dataset.activeTrim = String(num);
+
+            trimLabels.forEach((btn) => {
+                btn.classList.toggle('trim-label--active', Number(btn.dataset.trim) === num);
+            });
+
+            trims.forEach((n) => {
+                const content = trimContents[n];
+                const items = document.querySelectorAll(`.trim${n}-item`);
+                const isActive = n === num;
+
+                if (isActive) {
+                    content.style.display = 'block';
+                    // força reflow para animação
+                    void content.offsetWidth;
+                    content.classList.add('trim-content--active');
+                } else {
+                    content.classList.remove('trim-content--active');
+                    content.style.display = 'none';
+                }
+
+                items.forEach((el) => {
+                    el.style.display = isActive ? 'block' : 'none';
+                });
+            });
         }
     }
 
@@ -73,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
         link.addEventListener('click', (e) => {
             const hash = link.getAttribute('href');
             // Deixa o hashchange lidar com a troca de trimestre e extras
-            if (hash === '#trim1' || hash === '#trim2' || hash === '#extras') return;
+            if (hash === '#trim1' || hash === '#trim2' || hash === '#trim3' || hash === '#extras') return;
             
             e.preventDefault();
             const sectionName = hash.substring(1); 
